@@ -1,0 +1,15 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "IPC yetkisi YALNIZCA ana arayüz webview'ina (label: main) verilir. Harici siteler (tab-N) hicbir capability'ye dahil degildir ve remote.urls tanimlanmamistir => Tauri API'sine erisemezler.",
+  "windows": [],
+  "webviews": ["main"],
+  "permissions": [
+    "core:default",
+    "core:window:allow-minimize",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-close",
+    "core:window:allow-start-dragging",
+    "core:window:allow-is-maximized"
+  ]
+}

@@ -1,0 +1,31 @@
+[package]
+name = "gamer-companion-browser"
+version = "1.0.0"
+description = "Ultra low-RAM companion browser for gamers"
+edition = "2021"
+
+[lib]
+name = "gamer_companion_browser_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# "unstable" => multi-webview (Window::add_child, Webview::hide/show/close ...)
+tauri = { version = "2", features = ["unstable"] }
+tauri-plugin-updater = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sysinfo = { version = "0.37", default-features = false, features = ["system"] }
+
+[target.'cfg(windows)'.dependencies]
+webview2-com = "0.39"
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_System_ProcessStatus", "Win32_System_Threading", "Win32_UI_Input_KeyboardAndMouse"] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

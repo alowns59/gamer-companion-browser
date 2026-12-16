@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gamer Companion Browser</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- ÜST: sekmeler -->
+  <header id="tabbar">
+    <div id="tabs" role="tablist"></div>
+    <button id="btn-new" class="icon-btn" title="Yeni sekme (Ctrl+T)">+</button>
+    <div id="drag" data-tauri-drag-region></div>
+    <div id="winctl">
+      <button id="w-min" title="Küçült"><svg width="10" height="10"><path d="M0 5h10" stroke="currentColor"/></svg></button>
+      <button id="w-max" title="Büyüt"><svg width="10" height="10"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="currentColor"/></svg></button>
+      <button id="w-close" class="close" title="Kapat"><svg width="10" height="10"><path d="M0 0l10 10M10 0L0 10" stroke="currentColor"/></svg></button>
+    </div>
+  </header>
+
+  <div id="body">
+    <!-- SOL PANEL -->
+    <aside id="sidebar">
+      <div class="side-head">
+        <h3>Hızlı Erişim</h3>
+        <button id="side-toggle" class="icon-btn" title="Paneli küçült/büyüt">«</button>
+      </div>
+      <section>
+        <div id="quick" class="quick-grid"></div>
+        <form id="addform" class="hidden"><input id="addurl" type="text" spellcheck="false" placeholder="site adresi (örn. reddit.com)" /></form>
+      </section>
+      <section class="grow full-only">
+        <h3>Not Defteri <small id="note-state"></small></h3>
+        <textarea id="notes" spellcheck="false" placeholder="Build rehberi, kodlar, hızlı notlar…"></textarea>
+      </section>
+      <section class="full-only">
+        <h3>Yer İmleri</h3>
+        <ul id="bookmarks"></ul>
+      </section>
+    </aside>
+
+    <!-- İÇERİK: child webview'lar bu alanın ÜSTÜNE Rust tarafından yerleştirilir -->
+    <main id="content">
+      <div id="start">
+        <div class="logo">🎮</div>
+        <h1>Gamer Companion</h1>
+        <p>Oyun açıkken bile hafif. Soldan bir site seç veya arama yap.</p>
+        <form id="startform">
+          <input id="starturl" type="text" spellcheck="false" autocomplete="off" placeholder="Google'a sorun" />
+          <button type="submit" title="Git / Ara">🔍</button>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <!-- ALT: navigasyon -->
+  <footer id="navbar">
+    <button id="btn-side" class="icon-btn" title="Sol paneli aç/kapat">☰</button>
+    <button id="btn-back" class="icon-btn" title="Geri">←</button>
+    <button id="btn-fwd" class="icon-btn" title="İleri">→</button>
+    <button id="btn-reload" class="icon-btn" title="Yenile (F5)">⟳</button>
+    <form id="urlform"><input id="url" type="text" spellcheck="false" autocomplete="off" placeholder="URL yaz veya ara…  (Ctrl+L)" /></form>
+    <button id="btn-star" class="icon-btn" title="Yer imi ekle/kaldır">☆</button>
+    <button id="btn-lock" class="chip" title="Bu sekmeyi otomatik uyutmadan muaf tut"><span>🔓</span><b class="lbl">Uyutma</b></button>
+    <button id="btn-sleep" class="chip" title="Bu sekmeyi şimdi uyut (RAM'i serbest bırak)"><span>💤</span><b class="lbl">Sekme Uyut</b></button>
+    <span id="sleep-state" class="badge" title="Uyuyan sekme sayısı">💤 0</span>
+    <button id="adblock" class="badge on" title="Reklam engelleme (EasyList tarzı) – tıkla: aç/kapat">🛡 EasyList: 0</button>
+    <span id="ram" class="badge ram" title="Uygulama + WebView2 süreçlerinin toplam özel belleği (Görev Yöneticisi ile aynı ölçüt)">RAM: – MB</span>
+    <button id="btn-dl" class="icon-btn" title="İndirmeler (Ctrl+J)">⬇</button>
+    <button id="btn-settings" class="icon-btn" title="Ayarlar">⚙</button>
+  </footer>
+
+  <div id="settings" class="hidden">
+    <div class="panel" role="dialog" aria-label="Ayarlar">
+      <nav class="snav">
+        <h2>⚙ Ayarlar</h2>
+        <button data-pane="general" class="on">🏠 Genel</button>
+        <button data-pane="look">🎨 Görünüm</button>
+        <button data-pane="perf">⚡ Performans</button>
+        <button data-pane="privacy">🛡 Gizlilik &amp; Reklam</button>
+        <button data-pane="history">🕘 Geçmiş</button>
+        <button data-pane="about">ℹ Hakkında</button>
+      </nav>
+      <div class="sbody">
+        <button id="set-close" class="icon-btn sclose" title="Kapat (Esc)">✕</button>
+
+        <section data-pane="general">
+          <h3>Genel</h3>
+          <label class="row"><span>Arama motoru<small>Alt çubuktan yazılan aramalar</small></span>
+            <select id="set-search"><option value="google">Google</option><option value="ddg">DuckDuckGo</option><option value="bing">Bing</option></select></label>
+          <label class="row"><span>Sol panel başlangıçta küçük olsun<small>Uygulama açılırken yalnızca ikon şeridi görünür</small></span>
+            <input id="set-sidestart" type="checkbox" class="switch" /></label>
+          <label class="row"><span>Hızlı erişimden açılan siteler uyutulmasın<small>YT Music, Spotify, Discord gibi sekmeler arka planda kapanmaz</small></span>
+            <input id="set-quickkeep" type="checkbox" class="switch" /></label>
+          <label class="row"><span>Yer imi silerken onay iste</span>
+            <input id="set-bmconfirm" type="checkbox" class="switch" /></label>
+          <div class="row"><span>Hızlı erişimi varsayılana döndür<small>Eklenen/silinen siteler sıfırlanır</small></span><button id="set-quick" class="btn">Sıfırla</button></div>
+          <div class="row"><span>Not defterini temizle<small>Sol paneldeki tüm notlar silinir</small></span><button id="set-notes" class="btn danger">Temizle</button></div>
+        </section>
+
+        <section data-pane="look" class="hidden">
+          <h3>Görünüm</h3>
+          <div class="row"><span>Vurgu rengi<small>Neon çizgiler, rozetler ve vurgular</small></span>
+            <div id="themes" class="themes">
+              <button data-t="neon" title="Neon mavi-mor" style="--a:#3ad0ff;--b:#9b6bff"></button>
+              <button data-t="toxic" title="Toksik yeşil" style="--a:#3dffa8;--b:#2ab6ff"></button>
+              <button data-t="ember" title="Kızıl" style="--a:#ff7a5c;--b:#ff3d81"></button>
+              <button data-t="gold" title="Altın" style="--a:#ffd24a;--b:#ff8a3d"></button>
+            </div></div>
+          <label class="row"><span>Cam (bulanıklık) efekti<small>Kapatmak düşük donanımda biraz GPU tasarrufu sağlar</small></span>
+            <input id="set-blur" type="checkbox" class="switch" /></label>
+          <label class="row"><span>Sekme genişliği</span>
+            <select id="set-tabw"><option value="150">Dar</option><option value="190">Normal</option><option value="240">Geniş</option></select></label>
+        </section>
+
+        <section data-pane="perf" class="hidden">
+          <h3>Performans</h3>
+          <label class="row"><span>Otomatik sekme uyutma<small>Arka planda kullanılmayan sekme bellekten silinir</small></span>
+            <select id="set-discard"><option value="1">1 dakika</option><option value="3">3 dakika</option><option value="5">5 dakika</option><option value="10">10 dakika</option><option value="30">30 dakika</option><option value="0">Kapalı</option></select></label>
+          <label class="row"><span>Arka plan sekmelerini anında dondur<small>Sekme değiştirince arka plandakini hemen askıya alır (varsayılan: kapalı)</small></span>
+            <input id="set-suspend" type="checkbox" class="switch" /></label>
+          <label class="row"><span>RAM/CPU rozeti yenilenme sıklığı<small>Düşük değer biraz daha fazla CPU kullanır</small></span>
+            <select id="set-poll"><option value="1000">1 sn</option><option value="2000">2 sn</option><option value="5000">5 sn</option></select></label>
+          <label class="row"><span>Rozette CPU göster</span>
+            <input id="set-showcpu" type="checkbox" class="switch" /></label>
+          <div class="row"><span>Arka plandaki tüm sekmeleri uyut<small>Aktif sekme dışındakilerin belleği hemen boşaltılır</small></span><button id="set-sleepall" class="btn">Şimdi uyut</button></div>
+          <div id="perf-live" class="note"></div>
+        </section>
+
+        <section data-pane="privacy" class="hidden">
+          <h3>Gizlilik &amp; Reklam</h3>
+          <label class="row"><span>Reklam engelleme<small>EasyList tarzı alan adı ve yol filtresi</small></span>
+            <input id="set-adblock" type="checkbox" class="switch" /></label>
+          <label class="row"><span>Gezinti geçmişini kaydet<small>Kapalıysa yeni ziyaretler geçmişe yazılmaz</small></span>
+            <input id="set-histon" type="checkbox" class="switch" /></label>
+          <div class="row"><span>Çerezleri ve site verilerini temizle<small>Oturumlar kapanır (açık bir sekme gerekir)</small></span><button id="set-clear" class="btn danger">Temizle</button></div>
+          <p class="note">Siteler, arayüzden ayrı bir profilde çalışır; harici sayfalar uygulamanın iç API'sine erişemez.</p>
+        </section>
+
+        <section data-pane="history" class="hidden">
+          <h3>Geçmiş</h3>
+          <div class="hbar"><input id="hist-q" type="text" placeholder="Geçmişte ara…" spellcheck="false" /><button id="hist-clear" class="btn danger">Tümünü sil</button></div>
+          <div id="hist-list"></div>
+        </section>
+
+        <section data-pane="about" class="hidden">
+          <h3>Hakkında</h3>
+          <p class="note"><b>Gamer Companion Browser</b> v1.0.0 · Tauri v2 + WebView2<br>Standart pencere; oyunlara müdahale etmez, her zaman üstte değildir.</p>
+          <div class="row"><span>Güncellemeler<small id="upd-status">GitHub Releases üzerinden kontrol edilir</small></span>
+            <div class="upd-acts"><button id="upd-check" class="btn">Denetle</button><button id="upd-install" class="btn hidden">Güncelle &amp; Yeniden Başlat</button></div></div>
+          <h4>Kısayollar</h4>
+          <table class="keys">
+            <tr><td><kbd>Ctrl</kbd>+<kbd>T</kbd></td><td>Yeni sekme</td></tr>
+            <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd></td><td>Kapatılan sekmeyi geri aç</td></tr>
+            <tr><td><kbd>Ctrl</kbd>+<kbd>W</kbd> / <kbd>Ctrl</kbd>+<kbd>F4</kbd></td><td>Sekmeyi kapat</td></tr>
+            <tr><td><kbd>Ctrl</kbd>+<kbd>Tab</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Sonraki / önceki sekme</td></tr>
+            <tr><td><kbd>Ctrl</kbd>+<kbd>1</kbd>…<kbd>9</kbd></td><td>Sekmeye geç (9: son sekme)</td></tr>
+            <tr><td><kbd>Ctrl</kbd>+<kbd>L</kbd> / <kbd>Alt</kbd>+<kbd>D</kbd> / <kbd>F6</kbd></td><td>Adres çubuğuna odaklan</td></tr>
+            <tr><td><kbd>Ctrl</kbd>+<kbd>R</kbd> / <kbd>F5</kbd></td><td>Sayfayı yenile</td></tr>
+            <tr><td><kbd>Alt</kbd>+<kbd>←</kbd> / <kbd>Alt</kbd>+<kbd>→</kbd></td><td>Geri / İleri</td></tr>
+            <tr><td><kbd>Ctrl</kbd>+<kbd>F</kbd></td><td>Sayfada bul</td></tr>
+            <tr><td><kbd>Ctrl</kbd>+<kbd>+</kbd> / <kbd>-</kbd> / <kbd>0</kbd></td><td>Yakınlaştır / Uzaklaştır / Sıfırla</td></tr>
+            <tr><td><kbd>Ctrl</kbd>+<kbd>M</kbd></td><td>Sekme sesini kapat / aç</td></tr>
+            <tr><td><kbd>Ctrl</kbd>+<kbd>D</kbd></td><td>Yer imi ekle / kaldır</td></tr>
+            <tr><td><kbd>Ctrl</kbd>+<kbd>H</kbd></td><td>Geçmiş</td></tr>
+            <tr><td><kbd>Ctrl</kbd>+<kbd>J</kbd></td><td>İndirmeler</td></tr>
+            <tr><td><kbd>Ctrl</kbd>+<kbd>B</kbd></td><td>Sol paneli aç / kapat</td></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Açık pencereyi kapat</td></tr>
+          </table>
+        </section>
+        <div id="set-msg"></div>
+      </div>
+    </div>
+  </div>
+
+
+  <div id="downloads" class="hidden">
+    <div class="panel dl-panel" role="dialog" aria-label="İndirmeler">
+      <div class="ph"><h2>⬇ İndirmeler</h2><div class="dl-acts"><button id="dl-clear" class="btn">Listeyi temizle</button><button id="dl-close" class="icon-btn" title="Kapat (Esc)">✕</button></div></div>
+      <div id="dl-list"></div>
+    </div>
+  </div>
+
+  <script src="main.js"></script>
+</body>
+</html>

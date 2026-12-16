@@ -1,0 +1,50 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Gamer Companion Browser",
+  "version": "1.0.0",
+  "identifier": "com.gamer.companion.browser",
+  "build": {
+    "frontendDist": "../src"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "Gamer Companion Browser",
+        "width": 1100,
+        "height": 760,
+        "minWidth": 640,
+        "minHeight": 420,
+        "resizable": true,
+        "decorations": false,
+        "alwaysOnTop": false,
+        "center": true,
+        "backgroundColor": "#0d0e15",
+        "dragDropEnabled": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: http:; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "createUpdaterArtifacts": true,
+    "targets": ["nsis"],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ]
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDVBNjQ2MTZBRkJBRjQ2OEYKUldTUFJxLzdhbUZrV2kvRVY1TjN5ejQ0U0RsS3BxZXJFTk5HeGNLcmxwc2ZpZG5HWDc2Wlgxb0YK",
+      "endpoints": [
+        "https://github.com/alowns59/gamer-companion-browser/releases/latest/download/latest.json"
+      ]
+    }
+  }
+}

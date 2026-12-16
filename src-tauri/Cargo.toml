@@ -1,6 +1,6 @@
 [package]
 name = "gamer-companion-browser"
-version = "1.0.0"
+version = "1.0.1"
 description = "Ultra low-RAM companion browser for gamers"
 edition = "2021"
 

@@ -13,6 +13,8 @@ use tauri::{
 
 pub const DISCARD_AFTER: Duration = Duration::from_secs(5 * 60);
 const UI_LABEL: &str = "main";
+/// Google/YouTube'un "Chrome'a geç / Chrome'u indir" uyarısı göstermemesi için standart Chrome UA.
+const CHROME_UA: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36";
 
 /// Harici sitelere enjekte edilir: kozmetik reklam gizleme + Tauri köprüsünü silme.
 const INIT_JS: &str = r#"
@@ -385,6 +387,7 @@ fn build_webview(app: &AppHandle, id: u32, url: &str) -> Result<(), String> {
         (app.clone(), app.clone(), app.clone(), app.clone(), app.clone());
     let muted = st.inner.lock().unwrap().tabs.iter().find(|t| t.id == id).map_or(false, |t| t.muted);
     let builder = WebviewBuilder::new(label(id), WebviewUrl::External(parsed))
+        .user_agent(CHROME_UA)
         .data_directory(profile)
         .initialization_script(INIT_JS)
         .on_navigation(move |u| {

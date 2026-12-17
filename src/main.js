@@ -497,7 +497,7 @@ async function checkUpdate(silent = false) {
       inst.classList.remove("hidden");
       $("#btn-settings").classList.add("has-upd");
     } else if (!silent) {
-      st.textContent = "✓ Güncelsiniz (v1.0.1)";
+      st.textContent = "✓ Güncelsiniz (v1.0.2)";
       inst.classList.add("hidden");
     }
   } catch (e) {

@@ -41,7 +41,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 /* gövde */
 #body { display: flex; min-height: 0; }
 #sidebar { width: 264px; flex: none; display: flex; flex-direction: column; gap: 10px; padding: 12px;
-  background: linear-gradient(180deg, var(--glass), rgba(20,22,34,.9)); backdrop-filter: blur(14px);
+  background: linear-gradient(180deg, var(--panel2), var(--panel));
   border-right: 1px solid var(--line); overflow-y: auto; }
 #sidebar.hidden { display: none; }
 #sidebar { transition: width .15s; overflow-x: hidden; }

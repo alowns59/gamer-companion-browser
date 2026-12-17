@@ -90,8 +90,17 @@ pub fn install<R: tauri::Runtime>(webview: &tauri::Webview<R>, adblock: Arc<AdBl
         let Ok(core2) = core.cast::<ICoreWebView2_2>() else { return };
         let Ok(env) = core2.Environment() else { return };
 
-        // Tüm kaynak türleri için filtre; ana belge (DOCUMENT) handler içinde atlanır.
-        let _ = core.AddWebResourceRequestedFilter(w!("*"), COREWEBVIEW2_WEB_RESOURCE_CONTEXT_ALL);
+        // Yalnızca reklam/izleyici olabilecek kaynak türlerini filtrele;
+        // DOCUMENT, MEDIA (canlı yayın video parçaları), FONT ve STYLESHEET için COM çağrısı yapılmaz => düşük CPU.
+        for ctx in [
+            COREWEBVIEW2_WEB_RESOURCE_CONTEXT_SCRIPT,
+            COREWEBVIEW2_WEB_RESOURCE_CONTEXT_IMAGE,
+            COREWEBVIEW2_WEB_RESOURCE_CONTEXT_XML_HTTP_REQUEST,
+            COREWEBVIEW2_WEB_RESOURCE_CONTEXT_FETCH,
+            COREWEBVIEW2_WEB_RESOURCE_CONTEXT_OTHER,
+        ] {
+            let _ = core.AddWebResourceRequestedFilter(w!("*"), ctx);
+        }
 
         let mut token = Default::default();
         let handler = WebResourceRequestedEventHandler::create(Box::new(move |_, args| {

@@ -255,7 +255,7 @@ pub fn run() {
     if std::env::var_os("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS").is_none() {
         std::env::set_var(
             "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS",
-            "--js-flags=--max-old-space-size=512 --renderer-process-limit=4 --disk-cache-size=52428800 --disable-features=msSmartScreenProtection,msWebOOUI,msPdfOOUI",
+            "--js-flags=--max-old-space-size=512 --renderer-process-limit=4 --disk-cache-size=52428800 --ignore-gpu-blocklist --enable-gpu-rasterization --enable-zero-copy --disable-features=msSmartScreenProtection,msWebOOUI,msPdfOOUI",
         );
     }
 

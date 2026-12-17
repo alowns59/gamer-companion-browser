@@ -1,6 +1,6 @@
 {
   "name": "gamer-companion-browser",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "private": true,
   "description": "Ultra low-RAM companion browser for gamers (Tauri v2)",
   "scripts": {

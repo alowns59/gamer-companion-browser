@@ -1879,7 +1879,7 @@ dependencies = [
 
 [[package]]
 name = "gamer-companion-browser"
-version = "1.0.6"
+version = "1.0.7"
 dependencies = [
  "arti-client",
  "libsqlite3-sys",

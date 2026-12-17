@@ -414,8 +414,19 @@ fn build_webview(app: &AppHandle, id: u32, url: &str) -> Result<(), String> {
                 let _ = wv;
             }
         })
-        .on_new_window(move |u, _| {
-            // target=_blank / window.open => yeni sekme olarak aç, pencere açma
+        .on_new_window(move |u, features| {
+            let s = u.as_str();
+            let is_popup = features.size().is_some()
+                || s.contains("accounts.google.com")
+                || s.contains("/oauth")
+                || s.contains("appleid.apple.com")
+                || s.contains("facebook.com/v")
+                || s.contains("login.live.com");
+            if is_popup && matches!(u.scheme(), "http" | "https") {
+                // OAuth / giriş pencereleri window.opener bağlantısına ihtiyaç duyar => yerel popup olarak izin ver
+                return NewWindowResponse::Allow;
+            }
+            // Normal target=_blank bağlantılar => yeni sekme olarak aç
             if matches!(u.scheme(), "http" | "https") {
                 let app = a_win.clone();
                 let url = u.to_string();

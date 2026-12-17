@@ -243,6 +243,7 @@ async fn install_update(webview: Webview, app: AppHandle) -> Result<(), String> 
         u.download_and_install(|_, _| {}, || {})
             .await
             .map_err(|e| e.to_string())?;
+        #[cfg(not(windows))]
         app.restart();
     }
     Ok(())

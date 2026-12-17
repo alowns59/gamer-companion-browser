@@ -50,15 +50,3 @@ Kurulum yaptıktan sonra yeni sürümleri uygulama içinden (**Ayarlar ⚙ > Hak
 | `Ctrl+J` | İndirmeler |
 | `Ctrl+B` | Sol paneli aç / kapat |
 | `Esc` | Açık menüyü kapat |
-
----
-
-## 🛠️ Geliştirme (Kaynak Koddan Derleme)
-
-Gereksinimler: **Node.js**, **Rust** (`cargo`) ve Windows **WebView2**.
-
-```powershell
-npm install
-npm run dev      # Geliştirme modunda çalıştır
-npm run build    # Release .exe ve NSIS kurulum paketi üret
-```

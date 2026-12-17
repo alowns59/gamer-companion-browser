@@ -221,6 +221,26 @@ fn get_doh(webview: Webview, app: AppHandle) -> Result<bool, String> {
     Ok(flag.exists())
 }
 
+#[tauri::command]
+fn detect_local_proxy(webview: Webview) -> Result<Option<String>, String> {
+    ensure_ui(&webview)?;
+    use std::net::{SocketAddr, TcpStream};
+    use std::time::Duration;
+    for (port, scheme) in [(40000, "socks5"), (10808, "socks5"), (1080, "socks5"), (7890, "http")] {
+        let addr: SocketAddr = ([127, 0, 0, 1], port).into();
+        if TcpStream::connect_timeout(&addr, Duration::from_millis(120)).is_ok() {
+            return Ok(Some(format!("{scheme}://127.0.0.1:{port}")));
+        }
+    }
+    Ok(None)
+}
+
+#[tauri::command]
+fn restart_app(webview: Webview, app: AppHandle) -> Result<(), String> {
+    ensure_ui(&webview)?;
+    app.restart();
+}
+
 #[derive(serde::Serialize)]
 struct Stats {
     ram_mb: f64,
@@ -300,6 +320,9 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(AppState::new())
         .setup(|app| {
+            if let Some(w) = app.get_webview_window("main") {
+                let _ = w.set_icon(tauri::include_image!("icons/128x128.png"));
+            }
             tabs::restore_session(app.handle());
             tabs::spawn_auto_discard(app.handle().clone());
             Ok(())
@@ -324,6 +347,8 @@ pub fn run() {
             set_proxy,
             set_doh,
             get_doh,
+            detect_local_proxy,
+            restart_app,
             check_update,
             install_update,
             set_discard_minutes,

@@ -48,7 +48,7 @@ function render() {
     el.dataset.id = t.id;
     const h = host(t.url);
     el.innerHTML =
-      (h ? `<img alt="" src="https://${esc(h)}/favicon.ico" />` : `<div class="fav">G</div>`) +
+      (h ? `<img alt="" src="https://${esc(h)}/favicon.ico" />` : `<img alt="" src="logo.png" />`) +
       `<span class="title">${t.sleeping ? "💤 " : t.keep_awake ? "🔒 " : ""}${esc(t.title || h || "Yeni Sekme")}</span>` +
       (t.url ? `<span class="mute ${t.muted ? "on" : ""}" title="${t.muted ? "Sesi aç (Ctrl+M)" : "Sesi kapat (Ctrl+M)"}">${t.muted ? "🔇" : "🔊"}</span>` : "") +
       `<span class="x" title="Kapat">✕</span>`;
@@ -500,15 +500,23 @@ function updateVpnUi() {
 $("#vpn-badge").onclick = () => openSettings("extensions");
 $("#ext-doh").onchange = async (e) => {
   await invoke("set_doh", { enabled: e.target.checked });
-  msg(e.target.checked ? "✓ Güvenli DNS (1.1.1.1) açıldı — yeniden başlatınca aktif olur" : "✓ Güvenli DNS kapatıldı — yeniden başlatınca aktif olur");
+  if (confirm((e.target.checked ? "Güvenli DNS (1.1.1.1) açıldı." : "Güvenli DNS kapatıldı.") + " Etkinleşmesi için uygulama şimdi yeniden başlatılsın mı?")) {
+    await invoke("restart_app");
+  }
 };
 async function applyProxy() {
-  const url = ($("#ext-proxy-url").value || "").trim();
+  let url = ($("#ext-proxy-url").value || "").trim();
   const on = $("#ext-vpn-on").checked;
   if (on && !url) {
-    $("#ext-vpn-on").checked = false;
-    msg("Önce geçerli bir proxy/VPN adresi yazın (ör. socks5://127.0.0.1:1080)");
-    return;
+    const found = await invoke("detect_local_proxy").catch(() => null);
+    if (found) {
+      url = found;
+      $("#ext-proxy-url").value = found;
+    } else {
+      $("#ext-vpn-on").checked = false;
+      msg("Yerel VPN/Proxy tüneli bulunamadı. Bir proxy adresi yazın veya 1.1.1.1 Güvenli DNS'i açın.");
+      return;
+    }
   }
   try {
     await invoke("set_proxy", { url: on ? url : null });
@@ -534,7 +542,7 @@ async function checkUpdate(silent = false) {
       inst.classList.remove("hidden");
       $("#btn-settings").classList.add("has-upd");
     } else if (!silent) {
-      st.textContent = "✓ Güncelsiniz (v1.0.4)";
+      st.textContent = "✓ Güncelsiniz (v1.0.5)";
       inst.classList.add("hidden");
     }
   } catch (e) {

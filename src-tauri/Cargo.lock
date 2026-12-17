@@ -1879,9 +1879,10 @@ dependencies = [
 
 [[package]]
 name = "gamer-companion-browser"
-version = "1.0.5"
+version = "1.0.6"
 dependencies = [
  "arti-client",
+ "libsqlite3-sys",
  "serde",
  "serde_json",
  "sysinfo 0.37.2",
@@ -3082,6 +3083,7 @@ version = "0.40.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b06e69070b7e12262b0cd90832f0a7396f142a2b330181255562decf9f0c6215"
 dependencies = [
+ "cc",
  "pkg-config",
  "vcpkg",
 ]

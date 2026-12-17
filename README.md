@@ -11,7 +11,7 @@ Oyun oynarken ikinci monitörde veya arka planda kullanılmak üzere **Tauri v2 
 En güncel Windows kurulum dosyasını (**`setup.exe`**) GitHub Releases üzerinden indirebilirsiniz:
 
 - 📦 **[Son Sürümü İndir (Releases)](https://github.com/alowns59/gamer-companion-browser/releases/latest)**
-- ⚡ **[Doğrudan İndir — v1.0.6 (`Gamer.Companion.Browser_1.0.6_x64-setup.exe`)](https://github.com/alowns59/gamer-companion-browser/releases/download/v1.0.6/Gamer.Companion.Browser_1.0.6_x64-setup.exe)**
+- ⚡ **[Doğrudan İndir — v1.0.7 (`Gamer.Companion.Browser_1.0.7_x64-setup.exe`)](https://github.com/alowns59/gamer-companion-browser/releases/download/v1.0.7/Gamer.Companion.Browser_1.0.7_x64-setup.exe)**
 
 Kurulum yaptıktan sonra yeni sürümleri uygulama içinden (**Ayarlar ⚙ > Hakkında > Denetle**) otomatik olarak güncelleyebilirsiniz.
 

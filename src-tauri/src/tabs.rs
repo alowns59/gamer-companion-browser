@@ -74,6 +74,8 @@ pub struct AppState {
     pub discard_secs: AtomicU64,
     /// Arka plan sekmelerini anında dondurma (varsayılan: kapalı).
     pub instant_suspend: AtomicBool,
+    /// Aktif VPN / Proxy adresi (http:// veya socks5://).
+    pub proxy_url: Mutex<Option<Url>>,
     pub adblock: Arc<AdBlock>,
     pub metrics: Mutex<Metrics>,
 }
@@ -84,6 +86,7 @@ impl AppState {
             inner: Mutex::new(Inner { next_id: 1, next_dl_id: 1, ..Default::default() }),
             discard_secs: AtomicU64::new(DISCARD_AFTER.as_secs()),
             instant_suspend: AtomicBool::new(false),
+            proxy_url: Mutex::new(None),
             adblock: AdBlock::new(),
             metrics: Mutex::new(Metrics::new()),
         }
@@ -386,10 +389,15 @@ fn build_webview(app: &AppHandle, id: u32, url: &str) -> Result<(), String> {
     let (a_nav, a_title, a_load, a_win, a_dl) =
         (app.clone(), app.clone(), app.clone(), app.clone(), app.clone());
     let muted = st.inner.lock().unwrap().tabs.iter().find(|t| t.id == id).map_or(false, |t| t.muted);
-    let builder = WebviewBuilder::new(label(id), WebviewUrl::External(parsed))
+    let proxy = st.proxy_url.lock().unwrap().clone();
+    let mut builder = WebviewBuilder::new(label(id), WebviewUrl::External(parsed))
         .user_agent(CHROME_UA)
         .data_directory(profile)
-        .initialization_script(INIT_JS)
+        .initialization_script(INIT_JS);
+    if let Some(p) = proxy {
+        builder = builder.proxy_url(p);
+    }
+    let builder = builder
         .on_navigation(move |u| {
             if !matches!(u.scheme(), "http" | "https") {
                 return false; // file:, javascript:, tauri: vb. engellenir
@@ -762,6 +770,36 @@ pub fn reopen_closed_tab(app: &AppHandle) -> Result<(), String> {
     };
     if let Some(u) = url {
         new_tab(app, Some(u))?;
+    }
+    Ok(())
+}
+
+pub fn set_proxy(app: &AppHandle, raw: Option<String>) -> Result<(), String> {
+    let parsed = match raw.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+        Some(s) => {
+            let u: Url = s.parse().map_err(|e| format!("Geçersiz proxy adresi: {e}"))?;
+            if !matches!(u.scheme(), "http" | "https" | "socks5") {
+                return Err("Yalnızca http://, https:// veya socks5:// desteklenir".into());
+            }
+            Some(u)
+        }
+        None => None,
+    };
+    let st = app.state::<AppState>();
+    *st.proxy_url.lock().unwrap() = parsed;
+
+    // Açık webview'ları kapat ki yeni proxy ayarıyla yeniden yüklensinler
+    let (active, ids) = {
+        let g = st.inner.lock().unwrap();
+        (g.active, g.tabs.iter().map(|t| t.id).collect::<Vec<_>>())
+    };
+    for id in ids {
+        if let Some(w) = app.get_webview(&label(id)) {
+            let _ = w.close();
+        }
+    }
+    if let Some(a) = active {
+        let _ = activate(app, a);
     }
     Ok(())
 }

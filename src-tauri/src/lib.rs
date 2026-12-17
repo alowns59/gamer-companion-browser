@@ -190,6 +190,37 @@ async fn clear_browsing_data(webview: Webview, app: AppHandle) -> Result<bool, S
     }
 }
 
+#[tauri::command]
+async fn set_proxy(webview: Webview, app: AppHandle, url: Option<String>) -> Result<(), String> {
+    ensure_ui(&webview)?;
+    tabs::set_proxy(&app, url)
+}
+
+#[tauri::command]
+fn set_doh(webview: Webview, app: AppHandle, enabled: bool) -> Result<(), String> {
+    ensure_ui(&webview)?;
+    let dir = app.path().app_local_data_dir().map_err(|e| e.to_string())?;
+    let flag = dir.join("doh.enabled");
+    if enabled {
+        let _ = std::fs::create_dir_all(&dir);
+        std::fs::write(flag, "1").map_err(|e| e.to_string())?;
+    } else if flag.exists() {
+        std::fs::remove_file(flag).map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
+#[tauri::command]
+fn get_doh(webview: Webview, app: AppHandle) -> Result<bool, String> {
+    ensure_ui(&webview)?;
+    let flag = app
+        .path()
+        .app_local_data_dir()
+        .map_err(|e| e.to_string())?
+        .join("doh.enabled");
+    Ok(flag.exists())
+}
+
 #[derive(serde::Serialize)]
 struct Stats {
     ram_mb: f64,
@@ -253,10 +284,16 @@ async fn install_update(webview: Webview, app: AppHandle) -> Result<(), String> 
 pub fn run() {
     // WebView2 RAM ve CPU sınırlandırması (gereksiz arka plan servislerini ve aşırı JS heap büyümesini kısıtlar)
     if std::env::var_os("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS").is_none() {
-        std::env::set_var(
-            "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS",
-            "--js-flags=--max-old-space-size=512 --renderer-process-limit=4 --disk-cache-size=52428800 --ignore-gpu-blocklist --enable-gpu-rasterization --enable-zero-copy --disable-features=msSmartScreenProtection,msWebOOUI,msPdfOOUI",
-        );
+        let mut args = String::from("--js-flags=--max-old-space-size=512 --renderer-process-limit=4 --disk-cache-size=52428800 --ignore-gpu-blocklist --enable-gpu-rasterization --enable-zero-copy --disable-features=msSmartScreenProtection,msWebOOUI,msPdfOOUI");
+        if let Ok(local) = std::env::var("LOCALAPPDATA") {
+            let doh = std::path::PathBuf::from(local)
+                .join("com.gamer.companion.browser")
+                .join("doh.enabled");
+            if doh.exists() {
+                args.push_str(" --dns-over-https-mode=secure --dns-over-https-templates=https://cloudflare-dns.com/dns-query");
+            }
+        }
+        std::env::set_var("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", args);
     }
 
     tauri::Builder::default()
@@ -284,6 +321,9 @@ pub fn run() {
             open_download,
             set_content_rect,
             set_adblock,
+            set_proxy,
+            set_doh,
+            get_doh,
             check_update,
             install_update,
             set_discard_minutes,

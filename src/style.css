@@ -208,3 +208,12 @@ body.noblur #downloads { backdrop-filter: none !important; }
 #upd-install { border-color: rgba(61,255,168,.5); color: var(--green); }
 #btn-settings.has-upd { position: relative; color: var(--green); }
 #btn-settings.has-upd::after { content: ""; position: absolute; top: 4px; right: 4px; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+
+/* eklentiler */
+.ext-card { padding: 14px; border-radius: 12px; background: rgba(13,14,21,.55); border: 1px solid var(--line); }
+.ext-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+.ext-head b { font-size: 14px; display: block; }
+.ext-head small { color: var(--muted); font-size: 11px; }
+.ext-form { display: flex; gap: 8px; margin-top: 8px; }
+.ext-form input { flex: 1; height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: 12.5px Consolas, monospace; outline: none; user-select: text; }
+.ext-form input:focus { border-color: var(--blue); }

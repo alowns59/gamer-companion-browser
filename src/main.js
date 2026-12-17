@@ -326,6 +326,10 @@ async function openSettings(pane = "general") {
   $("#set-tabw").value = String(settings.tabw);
   $("#set-showcpu").checked = settings.showCpu;
   $("#set-histon").checked = settings.histOn;
+  $("#ext-doh").checked = await invoke("get_doh").catch(() => false);
+  $("#ext-vpn-on").checked = !!settings.vpnOn;
+  $("#ext-proxy-url").value = settings.proxyUrl || "";
+  updateVpnUi();
   showPane(pane);
   applyLook();
   updateStartPlaceholder();
@@ -486,6 +490,39 @@ $("#dl-clear").onclick = () => invoke("clear_downloads");
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !dlModal.classList.contains("hidden")) closeDownloads(); });
 listen("downloads-changed", (e) => { downloads = e.payload; renderDownloads(); });
 
+/* ---------- Eklentiler: VPN & Güvenli DNS ---------- */
+function updateVpnUi() {
+  const active = !!(settings.vpnOn && settings.proxyUrl);
+  $("#vpn-badge").classList.toggle("hidden", !active);
+  $("#ext-vpn-badge").textContent = active ? "Aktif" : "Kapalı";
+  $("#ext-vpn-badge").className = "badge " + (active ? "on" : "off");
+}
+$("#vpn-badge").onclick = () => openSettings("extensions");
+$("#ext-doh").onchange = async (e) => {
+  await invoke("set_doh", { enabled: e.target.checked });
+  msg(e.target.checked ? "✓ Güvenli DNS (1.1.1.1) açıldı — yeniden başlatınca aktif olur" : "✓ Güvenli DNS kapatıldı — yeniden başlatınca aktif olur");
+};
+async function applyProxy() {
+  const url = ($("#ext-proxy-url").value || "").trim();
+  const on = $("#ext-vpn-on").checked;
+  if (on && !url) {
+    $("#ext-vpn-on").checked = false;
+    msg("Önce geçerli bir proxy/VPN adresi yazın (ör. socks5://127.0.0.1:1080)");
+    return;
+  }
+  try {
+    await invoke("set_proxy", { url: on ? url : null });
+    settings.vpnOn = on; settings.proxyUrl = url; saveSettings();
+    updateVpnUi();
+    msg(on ? "✓ VPN / Proxy aktif edildi" : "✓ VPN / Proxy kapatıldı");
+  } catch (e) {
+    $("#ext-vpn-on").checked = false; settings.vpnOn = false; saveSettings(); updateVpnUi();
+    msg("Hata: " + e);
+  }
+}
+$("#ext-vpn-on").onchange = applyProxy;
+$("#ext-proxy-save").onclick = () => { $("#ext-vpn-on").checked = true; applyProxy(); };
+
 /* ---------- Güncelleme kontrolü ---------- */
 async function checkUpdate(silent = false) {
   const st = $("#upd-status"), btn = $("#upd-check"), inst = $("#upd-install");
@@ -497,7 +534,7 @@ async function checkUpdate(silent = false) {
       inst.classList.remove("hidden");
       $("#btn-settings").classList.add("has-upd");
     } else if (!silent) {
-      st.textContent = "✓ Güncelsiniz (v1.0.3)";
+      st.textContent = "✓ Güncelsiniz (v1.0.4)";
       inst.classList.add("hidden");
     }
   } catch (e) {
@@ -525,6 +562,8 @@ $("#w-close").onclick = () => appWin.close();
   updateStartPlaceholder();
   await invoke("set_discard_minutes", { minutes: settings.discardMin });
   await invoke("set_instant_suspend", { enabled: !!settings.instantSuspend });
+  if (settings.vpnOn && settings.proxyUrl) await invoke("set_proxy", { url: settings.proxyUrl }).catch(() => {});
+  updateVpnUi();
   if (localStorage.getItem("gcb.adblock") === "0") await invoke("set_adblock", { enabled: false });
   sendRect();
   snap = await invoke("get_tabs");

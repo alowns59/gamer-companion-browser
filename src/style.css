@@ -217,3 +217,6 @@ body.noblur #downloads { backdrop-filter: none !important; }
 .ext-form { display: flex; gap: 8px; margin-top: 8px; }
 .ext-form input { flex: 1; height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: 12.5px Consolas, monospace; outline: none; user-select: text; }
 .ext-form input:focus { border-color: var(--blue); }
+.ext-adv { margin-top: 6px; border-top: 1px solid var(--line); padding-top: 8px; }
+.ext-adv summary { cursor: pointer; color: var(--muted); font-size: 12px; }
+.ext-adv summary:hover { color: var(--text); }

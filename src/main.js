@@ -327,6 +327,7 @@ async function openSettings(pane = "general") {
   $("#set-showcpu").checked = settings.showCpu;
   $("#set-histon").checked = settings.histOn;
   $("#ext-doh").checked = await invoke("get_doh").catch(() => false);
+  $("#ext-tor-on").checked = !!settings.torOn;
   $("#ext-vpn-on").checked = !!settings.vpnOn;
   $("#ext-proxy-url").value = settings.proxyUrl || "";
   updateVpnUi();
@@ -490,14 +491,36 @@ $("#dl-clear").onclick = () => invoke("clear_downloads");
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !dlModal.classList.contains("hidden")) closeDownloads(); });
 listen("downloads-changed", (e) => { downloads = e.payload; renderDownloads(); });
 
-/* ---------- Eklentiler: VPN & Güvenli DNS ---------- */
+/* ---------- Eklentiler: Dahili Tor VPN & Güvenli DNS ---------- */
 function updateVpnUi() {
-  const active = !!(settings.vpnOn && settings.proxyUrl);
+  const torOn = !!settings.torOn;
+  const proxyOn = !!(settings.vpnOn && settings.proxyUrl);
+  const active = torOn || proxyOn;
   $("#vpn-badge").classList.toggle("hidden", !active);
-  $("#ext-vpn-badge").textContent = active ? "Aktif" : "Kapalı";
+  $("#vpn-badge").textContent = torOn ? "🧅 Tor VPN" : "🌐 Proxy";
+  $("#ext-vpn-badge").textContent = torOn ? "Tor Aktif" : proxyOn ? "Proxy Aktif" : "Kapalı";
   $("#ext-vpn-badge").className = "badge " + (active ? "on" : "off");
 }
 $("#vpn-badge").onclick = () => openSettings("extensions");
+$("#ext-tor-on").onchange = async (e) => {
+  const on = e.target.checked;
+  $("#ext-tor-on").disabled = true;
+  if (on) {
+    settings.vpnOn = false; saveSettings(); $("#ext-vpn-on").checked = false;
+    msg("🧅 Tor ağına bağlanılıyor (ilk sefer ~10-20 sn)…");
+  }
+  try {
+    await invoke("set_tor_vpn", { enabled: on });
+    settings.torOn = on; saveSettings();
+    updateVpnUi();
+    msg(on ? "✓ Dahili Tor VPN aktif!" : "✓ Tor VPN kapatıldı");
+  } catch (err) {
+    $("#ext-tor-on").checked = false; settings.torOn = false; saveSettings(); updateVpnUi();
+    msg("Tor hatası: " + err);
+  } finally {
+    $("#ext-tor-on").disabled = false;
+  }
+};
 $("#ext-doh").onchange = async (e) => {
   await invoke("set_doh", { enabled: e.target.checked });
   if (confirm((e.target.checked ? "Güvenli DNS (1.1.1.1) açıldı." : "Güvenli DNS kapatıldı.") + " Etkinleşmesi için uygulama şimdi yeniden başlatılsın mı?")) {
@@ -520,6 +543,7 @@ async function applyProxy() {
   }
   try {
     await invoke("set_proxy", { url: on ? url : null });
+    settings.torOn = false; $("#ext-tor-on").checked = false;
     settings.vpnOn = on; settings.proxyUrl = url; saveSettings();
     updateVpnUi();
     msg(on ? "✓ VPN / Proxy aktif edildi" : "✓ VPN / Proxy kapatıldı");
@@ -542,7 +566,7 @@ async function checkUpdate(silent = false) {
       inst.classList.remove("hidden");
       $("#btn-settings").classList.add("has-upd");
     } else if (!silent) {
-      st.textContent = "✓ Güncelsiniz (v1.0.5)";
+      st.textContent = "✓ Güncelsiniz (v1.0.6)";
       inst.classList.add("hidden");
     }
   } catch (e) {
@@ -570,7 +594,8 @@ $("#w-close").onclick = () => appWin.close();
   updateStartPlaceholder();
   await invoke("set_discard_minutes", { minutes: settings.discardMin });
   await invoke("set_instant_suspend", { enabled: !!settings.instantSuspend });
-  if (settings.vpnOn && settings.proxyUrl) await invoke("set_proxy", { url: settings.proxyUrl }).catch(() => {});
+  if (settings.torOn) invoke("set_tor_vpn", { enabled: true }).catch(() => { settings.torOn = false; saveSettings(); updateVpnUi(); });
+  else if (settings.vpnOn && settings.proxyUrl) await invoke("set_proxy", { url: settings.proxyUrl }).catch(() => {});
   updateVpnUi();
   if (localStorage.getItem("gcb.adblock") === "0") await invoke("set_adblock", { enabled: false });
   sendRect();

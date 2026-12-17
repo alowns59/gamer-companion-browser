@@ -144,18 +144,22 @@
           <h3>Eklentiler</h3>
           <div class="ext-card">
             <div class="ext-head">
-              <div><b>🌐 VPN &amp; Güvenli DNS</b><small>İlk dahili eklenti · DNS engel aşma ve Proxy/VPN tüneli</small></div>
+              <div><b>🧅 Dahili Tor VPN</b><small>Sunucu veya kod gerektirmez · İlk bağlantı ~10-20 sn sürer</small></div>
               <span id="ext-vpn-badge" class="badge off">Kapalı</span>
             </div>
-            <label class="row"><span>Güvenli DNS (Cloudflare 1.1.1.1 DoH)<small>İnternet sağlayıcısı DNS engellerini aşar (yeniden başlatınca aktif olur)</small></span>
+            <label class="row"><span>Tor VPN'i Aç<small>Tüm sekmeleri dahili Tor ağı üzerinden şifreler (IP gizler, DNS/DPI aşar)</small></span>
+              <input id="ext-tor-on" type="checkbox" class="switch" /></label>
+            <label class="row"><span>Güvenli DNS (Cloudflare 1.1.1.1 DoH)<small>Tor kapalıyken sadece DNS engellerini hızlı aşmak için (yeniden başlatır)</small></span>
               <input id="ext-doh" type="checkbox" class="switch" /></label>
-            <label class="row"><span>VPN / Proxy Tünelini Aç<small>Açık sekmeleri aşağıda yazdığınız proxy/VPN üzerinden geçirir</small></span>
-              <input id="ext-vpn-on" type="checkbox" class="switch" /></label>
-            <div class="ext-form">
-              <input id="ext-proxy-url" type="text" spellcheck="false" placeholder="socks5://127.0.0.1:1080 veya http://127.0.0.1:8080" />
-              <button id="ext-proxy-save" class="btn">Uygula</button>
-            </div>
-            <p class="note">Güvenliğiniz için hazır/bilinmeyen ücretsiz sunucular eklenmemiştir. Kendi SOCKS5/HTTP VPN tünelinizi yazabilir veya sadece <b>1.1.1.1 Güvenli DNS</b>'i açabilirsiniz.</p>
+            <details class="ext-adv">
+              <summary>Gelişmiş: Özel Proxy / WARP Tüneli</summary>
+              <label class="row"><span>Özel Proxy Kullan<small>Kendi socks5:// veya http:// tüneliniz (boşsa yerel WARP/proxy arar)</small></span>
+                <input id="ext-vpn-on" type="checkbox" class="switch" /></label>
+              <div class="ext-form">
+                <input id="ext-proxy-url" type="text" spellcheck="false" placeholder="socks5://127.0.0.1:1080 veya http://127.0.0.1:8080" />
+                <button id="ext-proxy-save" class="btn">Uygula</button>
+              </div>
+            </details>
           </div>
         </section>
 
@@ -167,7 +171,7 @@
 
         <section data-pane="about" class="hidden">
           <h3>Hakkında</h3>
-          <p class="note"><b>Gamer Companion Browser</b> v1.0.5 · Tauri v2 + WebView2<br>Standart pencere; oyunlara müdahale etmez, her zaman üstte değildir.</p>
+          <p class="note"><b>Gamer Companion Browser</b> v1.0.6 · Tauri v2 + WebView2<br>Standart pencere; oyunlara müdahale etmez, her zaman üstte değildir.</p>
           <div class="row"><span>Güncellemeler<small id="upd-status">GitHub Releases üzerinden kontrol edilir</small></span>
             <div class="upd-acts"><button id="upd-check" class="btn">Denetle</button><button id="upd-install" class="btn hidden">Güncelle &amp; Yeniden Başlat</button></div></div>
           <h4>Kısayollar</h4>

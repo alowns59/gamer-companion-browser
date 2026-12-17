@@ -1,6 +1,7 @@
 mod adblock;
 mod metrics;
 mod tabs;
+mod tor;
 
 use std::sync::atomic::Ordering;
 use tabs::{AppState, DownloadItem, Rect, Snapshot};
@@ -236,6 +237,25 @@ fn detect_local_proxy(webview: Webview) -> Result<Option<String>, String> {
 }
 
 #[tauri::command]
+async fn set_tor_vpn(
+    webview: Webview,
+    app: AppHandle,
+    tor: tauri::State<'_, tor::TorBridge>,
+    enabled: bool,
+) -> Result<Option<String>, String> {
+    ensure_ui(&webview)?;
+    if !enabled {
+        tabs::set_proxy(&app, None)?;
+        return Ok(None);
+    }
+    let dir = app.path().app_local_data_dir().map_err(|e| e.to_string())?;
+    let port = tor.ensure_started(dir).await?;
+    let url = format!("socks5://127.0.0.1:{port}");
+    tabs::set_proxy(&app, Some(url.clone()))?;
+    Ok(Some(url))
+}
+
+#[tauri::command]
 fn restart_app(webview: Webview, app: AppHandle) -> Result<(), String> {
     ensure_ui(&webview)?;
     app.restart();
@@ -319,6 +339,7 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(AppState::new())
+        .manage(tor::TorBridge::new())
         .setup(|app| {
             if let Some(w) = app.get_webview_window("main") {
                 let _ = w.set_icon(tauri::include_image!("icons/128x128.png"));
@@ -345,6 +366,7 @@ pub fn run() {
             set_content_rect,
             set_adblock,
             set_proxy,
+            set_tor_vpn,
             set_doh,
             get_doh,
             detect_local_proxy,
